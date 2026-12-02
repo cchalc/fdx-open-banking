@@ -72,3 +72,9 @@ The upstream Dockerfiles copy `src/main/resources` next to the jar, but the code
 fixtures through `ClassPathResource`, so the jar alone has everything. Our Containerfiles keep
 the copy for parity with upstream. The auth server's `frontend-maven-plugin` downloads Node and
 Yarn from the internet during `mvn package`, so the auth image build needs open egress.
+
+## 2026-12-01: `eclipse-temurin:17-jre-alpine` is amd64-only
+A multi-arch buildx build fails in seconds with "no match for platform in manifest" because
+the Temurin 17 Alpine JRE has no arm64 image (21-jre-alpine does). **Do:** use
+`eclipse-temurin:17-jre-noble` (multi-arch). Before you pick a base tag, check its platforms
+in the registry manifest list.

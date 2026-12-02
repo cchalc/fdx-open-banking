@@ -9,10 +9,13 @@ WORKDIR /usr/src
 COPY . .
 RUN mvn -B -ntp package -Dmaven.test.skip=true
 
-FROM eclipse-temurin:17-jre-alpine
+# Ubuntu-based: the Temurin 17 Alpine JRE is amd64-only, and podman on Apple Silicon needs arm64.
+FROM eclipse-temurin:17-jre-noble
 # curl is for the compose healthcheck.
-RUN apk add --no-cache curl \
- && addgroup -S app && adduser -S -G app -h /usr/src app
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends curl \
+ && rm -rf /var/lib/apt/lists/* \
+ && useradd --system --home-dir /usr/src --shell /usr/sbin/nologin app
 USER app
 WORKDIR /usr/src/app
 COPY --from=build /usr/src/target/fdx-mock-resource-server-*.jar app.jar
