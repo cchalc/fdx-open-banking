@@ -2,6 +2,13 @@
 
 Status: research notes, 2026-11-26. Sources are the upstream repos and their files, cited inline. Nothing was cloned, built or run; the curl sequence and compose file are from reading source and are **unverified at runtime** unless marked otherwise. Repo-relative file names below are paths inside the upstream repos.
 
+> **Update 2026-12-01 (#10):** what actually runs is in `mock/`. CI
+> (`.github/workflows/mock-images.yml`) builds both servers from the SHAs in
+> `mock/versions.env` with our own `mock/*.Containerfile` (current Eclipse Temurin bases in
+> place of the EOL ones in section 2), and publishes multi-arch images to `ghcr.io/cchalc`.
+> `just mocks-up` pulls them; `just mocks-build` builds locally. The compose sketch in this
+> note predates that; `mock/compose.yaml` is the live file.
+
 Repos:
 - Auth server: https://github.com/Mastercard/Fdx-Mock-Auth-Server (last push per GitHub API: 2026-09-29)
 - Resource server: https://github.com/Mastercard/Fdx-Mock-Resource-Server (last push per GitHub API: 2026-11-10)

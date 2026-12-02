@@ -37,8 +37,9 @@ direnv allow        # loads devenv (or the plain uv fallback); the venv lives in
 just setup          # uv sync
 just check          # lint + tests (the same gate as CI)
 
-just mocks-up       # start the FDX mock servers (podman)
+just mocks-up       # pull the FDX mock images from GHCR and start them (podman)
 just seed           # seed synthetic accounts/transactions
+just login          # consent in the browser (auth code + PKCE); saves .local/token.json
 just ingest         # fetch FDX data and land raw JSON
 
 just bundle-validate   # validate the Databricks Asset Bundle (dev target)

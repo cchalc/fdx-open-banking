@@ -54,3 +54,21 @@ seeding and landing code is covered by respx tests in the meantime.
 string literal: `jj bookmark create '"cchalc/#1-x"' -r @`, and the same for
 `jj git push --bookmark '"..."'`. jj doesn't run git hooks, so the commit-msg format and SSH
 signing aren't applied to jj commits. Format the subject by hand; jj commits are unsigned.
+
+## 2026-12-01: github.com and ghcr.io are reachable from the dev host; Maven Central isn't
+`git clone` from github.com works (so `just mocks-fetch` works locally), and ghcr.io answers.
+Maven Central, the Yarn registry and PyPI don't. **Do:** build anything that needs Maven in
+GitHub Actions and pull the result from GHCR (#10). Upstream mock images don't exist.
+
+## 2026-12-01: Running outside direnv makes uv build a repo-local `.venv`
+Agent shells don't load `.envrc`, so `just check` there runs `uv` without
+`UV_PROJECT_ENVIRONMENT` and creates `./.venv` instead of using
+`~/.virtualenvs/fdx-open-banking`. It's gitignored, so it's harmless. `direnv exec .` only
+works once the owner has run `direnv allow` in that checkout. **Do:** run
+`UV_PROJECT_ENVIRONMENT=~/.virtualenvs/fdx-open-banking just check`, which needs no trust.
+
+## 2026-12-01: Both mock servers load their resources from the classpath
+The upstream Dockerfiles copy `src/main/resources` next to the jar, but the code reads keys and
+fixtures through `ClassPathResource`, so the jar alone has everything. Our Containerfiles keep
+the copy for parity with upstream. The auth server's `frontend-maven-plugin` downloads Node and
+Yarn from the internet during `mvn package`, so the auth image build needs open egress.

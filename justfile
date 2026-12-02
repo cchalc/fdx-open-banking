@@ -3,6 +3,9 @@
 
 set shell := ["bash", "-euo", "pipefail", "-c"]
 
+# Pinned mock SHAs and image registry, exported to every recipe (also read by CI)
+set dotenv-path := "mock/versions.env"
+
 # Databricks profile for the bundle's dev target (see databricks.yml)
 profile := "fevm-cjc"
 
@@ -37,15 +40,13 @@ check: lint test
 
 # === LOCAL FDX MOCKS (podman) ===
 
-# Upstream mock sources, pinned (Apache-2.0). Bump deliberately.
-mock_auth_sha := "d07daa721c252885610fd193e8ce09706ba28336"
-mock_res_sha := "f2d5b602242114b8d9563bd77e491cccb1c6bc11"
+# Upstream sources are pinned in mock/versions.env (Apache-2.0). Bump deliberately.
 
 # Clone the pinned mock server sources into vendor/ (gitignored)
 mocks-fetch:
     #!/usr/bin/env bash
     set -euo pipefail
-    for pair in "Fdx-Mock-Auth-Server:{{mock_auth_sha}}" "Fdx-Mock-Resource-Server:{{mock_res_sha}}"; do
+    for pair in "Fdx-Mock-Auth-Server:$MOCK_AUTH_SHA" "Fdx-Mock-Resource-Server:$MOCK_RES_SHA"; do
       repo="${pair%%:*}"; sha="${pair##*:}"; dir="vendor/$repo"
       [ -d "$dir/.git" ] || git clone --quiet "https://github.com/Mastercard/$repo.git" "$dir"
       git -C "$dir" fetch --quiet origin "$sha"
@@ -53,9 +54,20 @@ mocks-fetch:
       echo "$repo @ $sha"
     done
 
-# Build (if needed) and start the Mastercard FDX mock auth + resource servers
-mocks-up:
-    podman compose -f mock/compose.yaml up -d --build
+# Start the podman VM if it isn't running (macOS only; Linux podman needs no VM)
+mocks-machine:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    [ "$(uname)" = Darwin ] || exit 0
+    [ "$(podman machine inspect --format '{{{{.State}}')" = running ] || podman machine start
+
+# Pull the published mock images (if missing), start both servers and wait until healthy
+mocks-up: mocks-machine
+    podman compose -f mock/compose.yaml up -d --pull missing --no-build --wait
+
+# Build the mock images locally instead of pulling (needs Maven Central; lessons.md 2026-11-27)
+mocks-build: mocks-fetch mocks-machine
+    podman compose -f mock/compose.yaml build
 
 # Stop the mock servers
 mocks-down:

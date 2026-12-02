@@ -1,13 +1,16 @@
-# Mastercard FDX mock auth + resource servers (Apache-2.0), built from pinned upstream
-# sources in vendor/ (`just mocks-fetch`). No upstream images are published.
+# Mastercard FDX mock auth + resource servers (Apache-2.0). `just mocks-up` pulls the images
+# that .github/workflows/mock-images.yml publishes from the upstream SHAs pinned in
+# mock/versions.env. `just mocks-build` builds the same images locally from vendor/ instead.
+# Run it through just, which loads versions.env.
 # Runbook, gotchas and sources: docs/research/mock-servers.md
 name: fdx-mock
 
 services:
   fdx-auth:
+    image: ${MOCK_REGISTRY:?run via just}/fdx-mock-auth-server:${MOCK_AUTH_SHA:?run via just}
     build:
       context: ../vendor/Fdx-Mock-Auth-Server
-    image: localhost/fdx-mock-auth-server:local
+      dockerfile: ../../mock/auth.Containerfile
     ports:
       - "8080:8080"
     environment:
@@ -25,9 +28,10 @@ services:
       retries: 40
 
   fdx-resource:
+    image: ${MOCK_REGISTRY:?run via just}/fdx-mock-resource-server:${MOCK_RES_SHA:?run via just}
     build:
       context: ../vendor/Fdx-Mock-Resource-Server
-    image: localhost/fdx-mock-resource-server:local
+      dockerfile: ../../mock/resource.Containerfile
     ports:
       - "9090:9090"
     environment:
