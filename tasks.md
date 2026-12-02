@@ -8,13 +8,16 @@ Keyed to GitHub issues. Branch per issue: `cchalc/#N-desc` off `dev`.
 - [x] #3 FDX v6 client, auth/login, seeding, landing, mock compose (PR #7)
 - [x] #4 Lakehouse bundle: DAB and the bronze/silver/gold pipeline (PR #6)
 
+## In progress
+- [ ] #10 Build the mock images in CI and publish them to GHCR (the PR into `dev`). The PR's
+  `Mock images` run builds both images without pushing. After the merge, the `dev` push
+  publishes `ghcr.io/cchalc/fdx-mock-{auth,resource}-server:<sha>`. **Owner:** make both
+  GHCR packages public (or `podman login ghcr.io`) so the dev host can pull them.
+
 ## Next
-- [ ] **Build and run the mocks.** No upstream images exist, and Maven Central and Yarn are
-  unreachable from the dev host (lessons.md 2026-11-27). Options: build on an open network,
-  build in a GitHub Actions job that publishes to GHCR (the owner must approve publishing),
-  or use an approved Maven mirror. Swap the EOL base images while you're at it.
-- [ ] End to end against the mocks: `just mocks-fetch && just mocks-up && just seed && just login && just ingest`.
-  Then check the silver SQL field paths against the real payloads.
+- [ ] End to end against the mocks: `just mocks-up && just seed && just login && just ingest`.
+  Then check the silver SQL field paths against the real payloads (a follow-up issue), and
+  turn real payloads into test fixtures.
 - [ ] First `just bundle-deploy` and pipeline run (needs the catalog and owner approval).
   `bundle validate` already passes.
 - [ ] Land to the UC Volume: `just ingest --dest /Volumes/<catalog>/dev_<user>_fdx_open_banking/fdx_raw --profile fevm-cjc`.
@@ -25,6 +28,8 @@ Keyed to GitHub issues. Branch per issue: `cchalc/#N-desc` off `dev`.
   works. The ids are in `.local/buildpad.md`, which is local only.
 
 ## Decisions for the owner
+- [ ] Re-authenticate the bundle profile: `databricks auth login --profile fevm-cjc` (its
+  refresh token was invalid on 2026-12-01).
 - [ ] Pick a license (no LICENSE file yet; the repo is public).
 - [ ] Pick the Unity Catalog catalog on fevm-cjc for the bundle (`BUNDLE_VAR_catalog`). The
   dev schema becomes `dev_<user>_fdx_open_banking`.

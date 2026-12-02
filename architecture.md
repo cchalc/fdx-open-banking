@@ -51,3 +51,4 @@ worktree, so worktrees use plain git and the main checkout's jj imports the resu
 | podman, not Docker | Docker isn't installed on the dev host; podman runs the same images. |
 | `uv.lock` not committed | Local resolution goes through a private index; a lock would embed its URLs and break public CI. |
 | Bundle names a profile, not a host | The repo is public; workspace hosts stay out of it. |
+| Mock images built in CI, published to GHCR | The dev host can't reach Maven Central, but can pull from ghcr.io. Upstream publishes no images. Pinned upstream SHAs live in `mock/versions.env`, the image tag is the SHA, and both arches are built (podman on Apple Silicon is arm64). |
